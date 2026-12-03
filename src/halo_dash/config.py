@@ -50,7 +50,10 @@ def load_config(path: Path | None = None) -> Config:
         database = None
     litellm_url = os.environ.get("HALO_LITELLM_URL")
     if litellm_url is None:
-        litellm_url = str(raw.get("litellm_url") or "http://127.0.0.1:4000")
+        # An empty value in the file turns the version lookup off; only a
+        # missing key falls back to the default address.
+        configured = raw.get("litellm_url", "http://127.0.0.1:4000")
+        litellm_url = "" if configured is None else str(configured)
     litellm_url = litellm_url.strip() or None
     language = (os.environ.get("HALO_LANGUAGE") or str(raw.get("language") or "en")).strip().lower() or "en"
 

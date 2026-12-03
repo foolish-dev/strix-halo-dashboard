@@ -6,6 +6,7 @@ language: en
 # SQLite:   sqlite:////path/to/litellm.db
 litellm_database_url: "postgresql://halo_ro:change-me@127.0.0.1:5432/litellm"
 # HTTP address of the LiteLLM proxy, used only to show its version.
+# Leave it empty ("") when there is no LiteLLM.
 litellm_url: "http://127.0.0.1:4000"
 direct_history_path: "/var/lib/halo-dash/direct.sqlite"
 direct_history_limit: 200
