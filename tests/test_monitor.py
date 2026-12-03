@@ -56,7 +56,14 @@ def test_host_reads_sysfs_and_proc(tmp_path: Path):
     proc.mkdir()
     (proc / "stat").write_text("cpu  100 0 50 800 50 0 0 0 0\ncpu0 100 0 50 800 50 0 0 0 0\n", encoding="utf-8")
     (proc / "meminfo").write_text("MemTotal: 1000000 kB\nMemAvailable: 250000 kB\n", encoding="utf-8")
-    (proc / "diskstats").write_text(" 259 0 nvme0n1 1 0 100 0 1 0 50 0 0 0 0 0 0 0 0\n", encoding="utf-8")
+    (proc / "diskstats").write_text(
+        " 259 0 nvme0n1 1 0 100 0 1 0 50 0 0 0 0 0 0 0 0\n"
+        " 259 2 nvme0n1p2 1 0 100 0 1 0 50 0 0 0 0 0 0 0 0\n",
+        encoding="utf-8",
+    )
+    partition = sys_root / "class" / "block" / "nvme0n1p2"
+    partition.mkdir(parents=True)
+    (partition / "partition").write_text("2\n", encoding="utf-8")
     (proc / "cpuinfo").write_text(
         "processor : 0\nphysical id : 0\ncore id : 0\nprocessor : 1\nphysical id : 0\ncore id : 1\n",
         encoding="utf-8",
@@ -95,7 +102,12 @@ def test_host_reads_sysfs_and_proc(tmp_path: Path):
     assert first.gpu.gfx_clock_mhz == 2400
     assert first.cpu_threads == 2
     (proc / "stat").write_text("cpu  200 0 100 850 50 0 0 0 0\n", encoding="utf-8")
-    (proc / "diskstats").write_text(" 259 0 nvme0n1 1 0 1100 0 1 0 1050 0 0 0 0 0 0 0 0\n", encoding="utf-8")
+    # The partition repeats its disk's I/O and must not be added on top of it.
+    (proc / "diskstats").write_text(
+        " 259 0 nvme0n1 1 0 1100 0 1 0 1050 0 0 0 0 0 0 0 0\n"
+        " 259 2 nvme0n1p2 1 0 1100 0 1 0 1050 0 0 0 0 0 0 0 0\n",
+        encoding="utf-8",
+    )
     second = reader.sample(2.0)
     assert second.cpu_percent == 75
     assert second.disk_read_bps == 1000 * 512

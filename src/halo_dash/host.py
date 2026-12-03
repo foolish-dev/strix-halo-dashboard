@@ -103,6 +103,9 @@ class HostReader:
             name = parts[2]
             if name.startswith(_SKIP_DISK_PREFIXES):
                 continue
+            # A partition's I/O is already in its disk's line.
+            if (self.sys_root / "class" / "block" / name / "partition").exists():
+                continue
             read_sectors += int(parts[5])
             write_sectors += int(parts[9])
         read_bytes = read_sectors * 512
