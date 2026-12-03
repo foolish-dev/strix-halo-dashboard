@@ -57,6 +57,19 @@ backends:
 
 Router mode needs nothing more; the dashboard reads the loaded models from the server. For a server that runs a single model, you can add `model` with the name LiteLLM uses for it. That helps match a live request with its LiteLLM log entry when the names differ.
 
+### Ollama
+
+To watch models that Ollama runs, add a backend with `type: ollama` and Ollama's address:
+
+```yaml
+backends:
+  - name: ollama
+    type: ollama
+    url: http://127.0.0.1:11434
+```
+
+The dashboard asks Ollama which models are loaded and which file each was built from, finds the llama-server Ollama started for that file in the process list, and reads that server's slots. It shows each loaded model, its context size, whether it is idle, reading or generating, and the output speed. It only reads: it never loads a model and does not reset Ollama's unload timer. Ollama's llama-server does not report the prompt text or a queue length, so those stay empty, and the dashboard must run on the same host as Ollama and be able to read `/proc`.
+
 `litellm_database_url` points to the LiteLLM database. Use a Postgres user with read-only rights, or a SQLite path such as `sqlite:////path/to/litellm.db`. `litellm_url` is the LiteLLM proxy address and is only used to show its version.
 
 `direct_history_path` is the SQLite file for requests that bypass LiteLLM. The dashboard creates it. In the container, set it to `/data/direct.sqlite`.

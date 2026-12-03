@@ -13,6 +13,8 @@ direct_history_limit: 200
 fixtures: false
 poll_interval_s: 1
 spend_poll_interval_s: 2
+# A backend with "type: ollama" and Ollama's address (http://127.0.0.1:11434)
+# watches the models Ollama has loaded instead of a llama-server you started.
 backends:
   - name: qwen
     url: http://127.0.0.1:8080

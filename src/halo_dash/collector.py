@@ -14,6 +14,7 @@ from halo_dash.host import HostReader, HostSample
 from halo_dash.identity import read_host_identity
 from halo_dash.litellm_db import LiteLLMReader
 from halo_dash.llama import ServiceView, SlotView, poll_llama
+from halo_dash.ollama import OllamaPoller
 from halo_dash.versions import fetch_litellm_version, fetch_llama_versions
 from halo_dash.merge import LiveCall, compose_requests, find_spend_match
 
@@ -39,6 +40,7 @@ class Collector:
     def __init__(self, config: Config):
         self.config = config
         self.host = HostReader(config.sys_root, config.proc_root)
+        self.ollama = OllamaPoller(config.proc_root)
         self.direct: DirectStore | None = None
         self.litellm: LiteLLMReader | None = None
         self._lives: dict[tuple[str, int, int], LiveCall] = {}
@@ -79,7 +81,7 @@ class Collector:
         now_mono = time.monotonic()
         now = datetime.now(timezone.utc)
         host = self.host.sample(now_mono)
-        groups = await asyncio.gather(*(poll_llama(client, backend) for backend in self.config.backends))
+        groups = await asyncio.gather(*(self._poll(client, backend) for backend in self.config.backends))
         polled = [pair for group in groups for pair in group]
         self._sync_lives(polled, now)
         if self.litellm is not None and now_mono - self._last_spend >= self.config.spend_poll_interval_s:
@@ -104,6 +106,11 @@ class Collector:
             self._system = await self._read_system(client)
             self._system_at = now_mono
         self.snapshot = self._snapshot(host, polled, requests, now)
+
+    async def _poll(self, client: httpx.AsyncClient, backend):
+        if backend.kind == "ollama":
+            return await self.ollama.poll(client, backend)
+        return await poll_llama(client, backend)
 
     def _sync_lives(self, polled: list[tuple[ServiceView, list[SlotView]]], now: datetime) -> None:
         present: set[tuple[str, str]] = set()

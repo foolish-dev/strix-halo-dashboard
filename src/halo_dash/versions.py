@@ -21,6 +21,10 @@ async def fetch_litellm_version(client: httpx.AsyncClient, base: str) -> str | N
 
 async def fetch_llama_versions(client: httpx.AsyncClient, backends: list[Backend]) -> list[dict[str, str | None]]:
     async def one(backend: Backend) -> dict[str, str | None]:
+        if backend.kind == "ollama":
+            from halo_dash.ollama import fetch_ollama_version
+
+            return {"name": backend.name, "version": await fetch_ollama_version(client, backend.url)}
         response = await _get(client, f"{backend.url.rstrip('/')}/props")
         return {"name": backend.name, "version": build_info_from_props(response)}
 

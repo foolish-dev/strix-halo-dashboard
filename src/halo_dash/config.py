@@ -12,6 +12,7 @@ class Backend:
     name: str
     url: str
     model: str | None = None
+    kind: str = "llama"
 
 
 @dataclass
@@ -72,6 +73,7 @@ def load_config(path: Path | None = None) -> Config:
                 name=str(item["name"]),
                 url=str(item["url"]).rstrip("/"),
                 model=(str(item["model"]) if item.get("model") else None),
+                kind=_backend_kind(item.get("type")),
             )
         )
 
@@ -101,6 +103,13 @@ def load_config(path: Path | None = None) -> Config:
         sys_root=Path(os.environ.get("HALO_SYS_ROOT") or "/sys"),
         proc_root=Path(os.environ.get("HALO_PROC_ROOT") or "/proc"),
     )
+
+
+def _backend_kind(value: object) -> str:
+    kind = str(value or "llama").strip().lower()
+    if kind not in {"llama", "ollama"}:
+        raise SystemExit(f"Backend type must be llama or ollama, not {value!r}")
+    return kind
 
 
 def _config_path() -> Path | None:
