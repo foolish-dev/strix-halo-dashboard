@@ -386,7 +386,7 @@ function llamaVersion(rows: LlamaVersion[]): string {
 function Brand({ catalog, fixtures = false }: { catalog: Catalog; fixtures?: boolean }) {
   return (
     <div className="brand">
-      <img className="logo" src="/rog.png" alt="ROG" />
+      <img className="logo" src="/rog.png" alt="" />
       <span className="nav-pill">{catalog.product}</span>
       {fixtures && <span className="fixture">{catalog.sampleData}</span>}
     </div>
